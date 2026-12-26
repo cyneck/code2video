@@ -1,0 +1,169 @@
+{
+  "title": "Transformer 核心原理：从一句话到下一个词",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "lead": 0.35,
+  "pause": 0.45,
+  "tail": 1.2,
+  "crossfade": 0.25,
+  "dwell_min": 1.5,
+  "scenes": [
+    {
+      "id": "S1",
+      "name": "提出问题",
+      "intent": "观众能说出本片要回答的核心问题：自注意力如何判定「它」的指代",
+      "gaze": "先读居中例句，再看「它 → ?」疑问，最后扫过三张机制卡",
+      "final_state": "例句卡、指代疑问与「自注意力 / 位置编码 / 多头」机制卡并列",
+      "cues": [
+        {"phrase": "它指谁", "at": "start", "visual": "指代疑问箭头"},
+        {"phrase": "按相关性分配权重", "at": "start", "visual": "注意力连线示例"}
+      ],
+      "evidence": [
+        {"claim": "「它」的指代由上下文相关性决定", "source": "开场例句与 S6 注意力权重计算"}
+      ],
+      "review_at": [6.5, 11.5]
+    },
+    {
+      "id": "S2",
+      "name": "整体架构",
+      "intent": "观众能按信息流顺序复述 Transformer 的主要模块",
+      "gaze": "从左向右读主链，再回到单层模块内部",
+      "final_state": "输入→嵌入与位置编码→N× 编码器块→输出概率，块内标出 MHA / FFN / Add&Norm",
+      "cues": [
+        {"phrase": "词元先变向量", "at": "start", "visual": "输入与嵌入阶段高亮"},
+        {"phrase": "多层模块", "at": "start", "visual": "N× 编码器块高亮"},
+        {"phrase": "下一个词的概率", "at": "start", "visual": "输出概率柱出现"}
+      ],
+      "evidence": [],
+      "review_at": [22.0, 28.0]
+    },
+    {
+      "id": "S3",
+      "name": "词元与嵌入",
+      "intent": "观众理解切词与词嵌入，并区分示意维度与真实维度",
+      "gaze": "先读四个词元卡，再看四维向量条，最后读真实维度标注",
+      "final_state": "四个词元各对应一条 4 维示意向量，标注真实 d_model=512",
+      "cues": [
+        {"phrase": "四个词元", "at": "start", "visual": "词元卡依次入场"},
+        {"phrase": "每个词元映射为 d 维向量", "at": "start", "visual": "4 维向量条出现"},
+        {"phrase": "四维示意", "at": "start", "visual": "示意维度标注"},
+        {"phrase": "五千一百二维", "at": "start", "visual": "真实维度对照标注"}
+      ],
+      "evidence": [
+        {"claim": "四维向量为教学示意，非真实模型权重", "source": "画面「4 维示意 / 实际 d_model=512」标注"}
+      ],
+      "review_at": [38.0, 44.0]
+    },
+    {
+      "id": "S4",
+      "name": "位置编码",
+      "intent": "观众能解释为什么必须注入位置，以及位置编码如何加入词向量",
+      "gaze": "先看乱序对照，再读正弦余弦公式，最后看逐元素相加",
+      "final_state": "左侧置换不变警示，右侧 PE 公式、位置 0–3 编码向量与 E+PE 相加示意",
+      "cues": [
+        {"phrase": "不区分词序", "at": "start", "visual": "乱序对照卡"},
+        {"phrase": "正弦余弦编码", "at": "start", "visual": "PE 公式与位置向量表"},
+        {"phrase": "逐元素相加", "at": "start", "visual": "E + PE 相加箭头"}
+      ],
+      "evidence": [
+        {"claim": "位置编码数值由 PE(pos,2i)=sin(pos/10000^(2i/d))、PE(pos,2i+1)=cos(...) 计算", "source": "当屏公式与 d=4 计算结果"}
+      ],
+      "review_at": [56.0, 62.0]
+    },
+    {
+      "id": "S5",
+      "name": "Q K V 投影",
+      "intent": "观众能区分查询、键、值三种角色及其线性投影来源",
+      "gaze": "先看 X 分出三条权重路径，再读三张角色卡",
+      "final_state": "向量 X 经 W_Q / W_K / W_V 生成 q、k、v，三张角色卡解释语义分工",
+      "cues": [
+        {"phrase": "查询 Q、键 K、值 V", "at": "start", "visual": "三条投影分支"},
+        {"phrase": "值是被汇聚的信息", "at": "start", "visual": "V 角色卡高亮"}
+      ],
+      "evidence": [
+        {"claim": "q/k/v 为示意向量，供 S6 点积计算", "source": "当屏「示意向量」标注与数值"}
+      ],
+      "review_at": [74.0, 80.0]
+    },
+    {
+      "id": "S6",
+      "name": "缩放点积注意力",
+      "intent": "观众能按公式复现缩放点积注意力，并解释除以 √d_k 的原因",
+      "gaze": "先读公式，再看四个点积与缩放分数，再看 softmax 权重条，最后看加权汇聚",
+      "final_state": "公式、原始点积与缩放分数、softmax 权重（老鼠 57.5% 高亮）、加权上下文 o",
+      "cues": [
+        {"phrase": "除以根号 d_k", "at": "start", "visual": "缩放步骤高亮"},
+        {"phrase": "约百分之五十七点五", "at": "start", "visual": "老鼠权重 57.5% 高亮"},
+        {"phrase": "主要来自老鼠", "at": "start", "visual": "加权汇聚箭头"}
+      ],
+      "evidence": [
+        {"claim": "打分与权重由 q_it·k_j / √4 与 softmax 实时计算", "source": "当屏公式、q/k 向量与 d_k=4 示意标注"}
+      ],
+      "review_at": [91.0, 97.0]
+    },
+    {
+      "id": "S7",
+      "name": "多头注意力",
+      "intent": "观众理解多头并行子空间各自学习不同关系",
+      "gaze": "先看两张 4×4 热图，再对比指代头与句法头，最后看拼接投影",
+      "final_state": "head 1 / head 2 两套注意力热图 + Concat → W_O",
+      "cues": [
+        {"phrase": "单头容易只看一种关系", "at": "start", "visual": "单头局限提示"},
+        {"phrase": "若干子空间并行计算", "at": "start", "visual": "双头热图并列"},
+        {"phrase": "一头学指代", "at": "start", "visual": "head 1 指代格高亮"},
+        {"phrase": "拼接并线性投影", "at": "start", "visual": "Concat 与 W_O 输出"}
+      ],
+      "evidence": [
+        {"claim": "热图数值由两组示意 Q/K 按缩放点积注意力实际计算", "source": "当屏「示意双头」标注与热图数值"}
+      ],
+      "review_at": [108.0, 114.0]
+    },
+    {
+      "id": "S8",
+      "name": "残差·归一化·前馈",
+      "intent": "观众能说出残差、层归一化与前馈网络各自的职责",
+      "gaze": "先看单块放大流程，再沿主路径依次读 Add&Norm 与 FFN",
+      "final_state": "完整编码器块：MHA → Add&Norm → FFN → Add&Norm，标注 N 层堆叠",
+      "cues": [
+        {"phrase": "逐位置做非线性变换", "at": "start", "visual": "FFN 模块高亮"},
+        {"phrase": "残差连接保留原始信息", "at": "start", "visual": "跳跃连线高亮"},
+        {"phrase": "层归一化稳住数值分布", "at": "start", "visual": "Add&Norm 模块高亮"}
+      ],
+      "evidence": [],
+      "review_at": [125.0, 130.0]
+    },
+    {
+      "id": "S9",
+      "name": "掩码与自回归",
+      "intent": "观众理解因果掩码防止偷看未来，以及逐词生成的过程",
+      "gaze": "先看下三角掩码矩阵，再看生成序列推进，最后看候选词概率条",
+      "final_state": "下三角允许/屏蔽矩阵 + 逐词生成序列 + 「逃走了」概率领先的输出条",
+      "cues": [
+        {"phrase": "下三角掩码", "at": "start", "visual": "下三角掩码矩阵"},
+        {"phrase": "softmax 后权重为零", "at": "start", "visual": "屏蔽格置零标记"},
+        {"phrase": "「逃走了」的概率最高", "at": "start", "visual": "候选词概率条"}
+      ],
+      "evidence": [
+        {"claim": "候选词概率由上下文 o 与候选原型线性打分后 softmax 计算", "source": "当屏「示意输出层」标注与数值"}
+      ],
+      "review_at": [140.0, 146.0]
+    },
+    {
+      "id": "S10",
+      "name": "闭环与代价",
+      "intent": "观众能用一句话回答开场问题，并说出注意力的核心代价",
+      "gaze": "先看「它→老鼠→逃走了」闭环，再看平方复杂度曲线与变体",
+      "final_state": "查询-键匹配→加权汇聚→预测闭环，附 O(n²d) 与长文本方案",
+      "cues": [
+        {"phrase": "高权重把它的值汇聚进来", "at": "start", "visual": "闭环箭头完成"},
+        {"phrase": "平方增长", "at": "start", "visual": "O(n²d) 复杂度曲线"}
+      ],
+      "evidence": [
+        {"claim": "闭环权重 57.5% 与预测结果来自 S6、S9 同一示例计算", "source": "S6 softmax 权重与 S9 输出概率"},
+        {"claim": "O(n²d) 源于 n×n 两两打分矩阵", "source": "当屏打分矩阵维度标注"}
+      ],
+      "review_at": [157.0, 163.0]
+    }
+  ]
+}
