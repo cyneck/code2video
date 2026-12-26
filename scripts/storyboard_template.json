@@ -1,0 +1,26 @@
+{
+  "title": "课程标题",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "lead": 0.35,
+  "pause": 0.35,
+  "tail": 1.2,
+  "crossfade": 0.25,
+  "dwell_min": 1.5,
+  "scenes": [
+    {
+      "id": "S1",
+      "name": "提出问题",
+      "intent": "观众能说出本片要回答的核心问题",
+      "gaze": "先读主标题，再看左右对比卡",
+      "final_state": "误解卡与机制卡并列出现",
+      "cues": [
+        {"phrase": "答案不是", "at": "start", "visual": "误解卡", "dwell_min": 1.5},
+        {"phrase": "而是一个可验证的闭环", "at": "start", "visual": "机制卡", "dwell_min": 1.5}
+      ],
+      "evidence": [],
+      "review_at": [3.5, 7.0]
+    }
+  ]
+}
